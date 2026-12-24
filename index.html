@@ -201,9 +201,14 @@ if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.registe
 
 /* ---------- emulador ---------- */
 const script=src=>new Promise((s,n)=>{const e=document.createElement('script');e.src=src;e.onload=s;e.onerror=()=>n(new Error('No se pudo cargar '+src));document.head.append(e)});
-async function prepara(){
- if(M)return;
- const intenta=async js=>{await script(js);const m=await Atari800({locateFile:f=>f,print(){},printErr(){}});if(!m._emu_inicia())throw new Error('El emulador no arrancó');m.FS.mkdir('/d');m.FS.chdir('/d');return m};
+/* nueva=true: un Atari recién encendido, sin el cartucho ni los discos del juego anterior.
+   Atari800 deja puesto el cartucho al arrancar un disco, así que cada juego empieza en una máquina limpia. */
+let cargado=false;
+async function prepara(nueva){
+ if(M&&!nueva)return;
+ const crea=async()=>{const m=await Atari800({locateFile:f=>f,print(){},printErr(){}});if(!m._emu_inicia())throw new Error('El emulador no arrancó');m.FS.mkdir('/d');m.FS.chdir('/d');return m};
+ if(cargado){M=await crea();return}
+ const intenta=async js=>{await script(js);const m=await crea();cargado=true;return m};
  try{M=await intenta('atari800.js')}catch(e){console.warn('Sin WebAssembly, uso la versión JavaScript:',e);M=await intenta('atari800-js.js')}
 }
 const ruta=i=>'/d/disco'+(i?i+1:'')+((/\.\w{2,4}$/.exec(juego.discos[i].nombre)||['.atr'])[0].toLowerCase());
@@ -211,7 +216,7 @@ const llama=(f,i)=>M.ccall(f,'number',['string'],[ruta(i)]);
 async function juega(j,i=0){
  $('aviso').textContent='Preparando el Atari…';juego=j;
  try{
-  await prepara();
+  await prepara(!!M);
   j.discos.forEach((d,k)=>M.FS.writeFile(ruta(k),d.datos));
   if(!llama('emu_carga',i))throw new Error('«'+j.discos[i].nombre+'» no parece un juego de Atari de 8 bits.');
   puesto=i;await guardaJuego();
