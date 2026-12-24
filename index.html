@@ -336,7 +336,9 @@ cruz.addEventListener('pointermove',e=>e.pointerId===dedo&&dir(e));
 for(const x of['pointerup','pointercancel','lostpointercapture'])cruz.addEventListener(x,e=>{if(e.pointerId===dedo){dedo=null;toque=0;$('palo').removeAttribute('transform')}});
 const mant=(el,si,no)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);si()});for(const x of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(x,no)};
 mant($('fuego'),()=>{disparo=1;$('fuego').classList.add('on')},()=>{disparo=0;$('fuego').classList.remove('on')});
-document.querySelectorAll('[data-consola]').forEach(b=>mant(b,()=>consola|=+b.dataset.consola,()=>consola&=~+b.dataset.consola));
+/* START, SELECT y OPTION quedan apretados al menos 300 ms: varios juegos no ven un toque rápido */
+document.querySelectorAll('[data-consola]').forEach(b=>{const v=+b.dataset.consola;let t0=0,suelta=0;
+ mant(b,()=>{clearTimeout(suelta);t0=performance.now();consola|=v},()=>{clearTimeout(suelta);suelta=setTimeout(()=>consola&=~v,Math.max(0,300-(performance.now()-t0)))})});
 document.addEventListener('touchmove',e=>{if(!$('maquina').hidden&&!e.target.closest('#panel'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,a'))e.preventDefault()});
 addEventListener('keydown',e=>{if(!corriendo||e.metaKey||e.target.closest?.('button,input'))return;
@@ -375,7 +377,7 @@ async function portada(){
   f.append(boton('Jugar a '+bonito(j.nombre)+(j.discos.length>1?' ('+j.discos.length+' discos)':''),()=>juega(j),'grande'),q);return f}));
  pintaBiblio()}
 portada();
-window.__emu={get corriendo(){return corriendo},get cuadros(){return hechos},get puesto(){return puesto},avanza(n){for(let i=0;i<n;i++)cuadro(false);pinta()},memoria:a=>M.HEAPU8[M._emu_memoria()+a]};
+window.__emu={get corriendo(){return corriendo},get consola(){return consola},get cuadros(){return hechos},get puesto(){return puesto},avanza(n){for(let i=0;i<n;i++)cuadro(false);pinta()},memoria:a=>M.HEAPU8[M._emu_memoria()+a]};
 }
 </script>
 </body>
