@@ -1,0 +1,15 @@
+Código de Atari de bolsillo
+===========================
+Licencia: GPL v2 o posterior (../COPYING.txt).
+
+atari800_5.0.0.orig.tar.gz  Código original de Atari800 5.0.0, sin cambios.
+                            Incluye las ROM libres de Altirra OS, (C) 2008-2010 Avery Lee.
+sio-extra.c                 Único añadido a Atari800: se agrega al final de src/sio.c.
+puente.c                    Une la página web con libatari800.
+compila.sh                  Genera atari800.js, atari800.wasm y atari800-js.js.
+
+Para compilar en Ubuntu, con emscripten, autoconf y automake instalados:
+  tar xzf atari800_5.0.0.orig.tar.gz
+  ./compila.sh atari800-5.0.0
+
+La página (../index.html) es también código fuente: no pasa por ningún proceso.

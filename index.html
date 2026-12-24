@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Atari de bolsillo</title>
+<meta name="description" content="Emulador de Atari 800XL para el navegador. Usa tus propios archivos de juego. No incluye ninguno.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src blob:;connect-src 'self' https://api.github.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atari">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--fondo:#17120f;--caja:#2a211b;--crema:#efe3cf;--tenue:#b9a890;--naranja:#e8622c;--linea:#4a3b30}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--fondo);color:var(--crema);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+button{font:600 15px/1 inherit;font-family:inherit;color:var(--crema);background:var(--caja);border:1px solid var(--linea);border-radius:10px;min-height:44px;padding:0 14px;touch-action:manipulation}
+button:active,button[aria-pressed=true]{background:var(--naranja);color:#1b0d05;border-color:var(--naranja)}
+button:focus-visible,label:focus-within{outline:3px solid var(--crema);outline-offset:2px}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+#inicio{flex:1;overflow:auto;display:flex;flex-direction:column;gap:18px;width:min(560px,100%);margin:0 auto;padding:24px 20px}#inicio>:first-child{margin-top:auto}#inicio>:last-child{margin-bottom:auto}#inicio>*{flex:none}
+#inicio h1{margin:0;font-size:clamp(34px,10vw,50px);line-height:1.05;letter-spacing:-.02em}
+#inicio p{margin:0;color:var(--tenue)}
+#inicio svg{width:min(210px,50vw);display:block}
+.grande{display:grid;place-items:center;min-height:60px;border-radius:14px;background:var(--naranja);color:#1b0d05;font-weight:700;font-size:18px;position:relative;border:0;width:100%;text-align:center;padding:8px 14px}
+.grande.dos{background:none;border:2px solid var(--naranja);color:var(--crema)}
+.grande input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#juegos{display:grid;gap:8px}#juegos:empty{display:none}.fila{display:flex;gap:8px}.fila .grande{flex:1}.fila .quita{flex:none;min-height:60px;border-radius:14px}
+#panel{position:absolute;inset:0;background:#0d0a08f2;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#panel h2{margin:0;font-size:17px}#panel .fila{align-items:center;flex-wrap:wrap}#panel .fila b{flex:1 1 120px;font-size:14px;overflow-wrap:anywhere;font-weight:600}#panel p{margin:0;font-size:14px;color:var(--tenue)}
+#panel label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--linea);border-radius:10px;background:var(--caja);font-size:15px;font-weight:600;overflow:hidden}#panel input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#inicio.con>svg,#inicio.con>#lema{display:none}#inicio.con>:first-child+h1{font-size:30px;margin-top:0}#inicio.con>:last-child{margin-bottom:0}#lista [aria-busy=true]{border-color:var(--naranja)}
+#biblio{display:grid;gap:10px}#biblio h2{margin:0;font-size:19px}.cab{display:flex;align-items:center;gap:8px}.cab h2{flex:1}
+#lista{display:grid;gap:8px}#lista button{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:14px;padding:8px 16px;font-size:17px;line-height:1.25;text-align:left}#lista span{flex:1;overflow-wrap:anywhere}#lista small{color:inherit;opacity:.75;font-weight:500;font-size:13px;white-space:nowrap}
+#conexion{display:grid;gap:12px;background:var(--caja);border:1px solid var(--linea);border-radius:14px;padding:16px}#conexion label{display:grid;gap:5px;font-weight:600;font-size:15px}#conexion ol{margin:0;padding-left:20px;color:var(--tenue);font-size:15px}#conexion li{margin:4px 0}#conexion a,details a{color:var(--crema)}#conexion .fila button{flex:1}
+input[type=text],input[type=password],input[type=search]{font:16px/1.2 inherit;font-family:inherit;color:var(--crema);background:#0d0a08;border:1px solid var(--linea);border-radius:10px;min-height:46px;padding:0 12px;width:100%;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input::placeholder{color:#8d7c67}input:focus-visible{outline:3px solid var(--crema);outline-offset:1px}#conexion .si{background:var(--naranja);border-color:var(--naranja);color:#1b0d05}
+#aviso{min-height:1.4em;color:var(--crema)!important}
+details{color:var(--tenue);font-size:15px}summary{cursor:pointer;color:var(--crema);min-height:32px}
+details ol{padding-left:20px;margin:6px 0}
+#maquina{flex:1;display:grid;grid-template:"p p" auto "t t" auto "c f" 1fr/1fr 1fr;min-height:0}
+#visor{grid-area:p;background:#000;display:grid;place-items:center;overflow:hidden;position:relative}
+canvas{width:100%;max-height:62vh;aspect-ratio:7/5;object-fit:contain;image-rendering:pixelated;display:block}
+#mensaje{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:8px;font-size:14px;width:max-content;max-width:96%;text-align:center}
+#teclas{grid-area:t;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 6px}
+#abc{grid-column:span 2}
+#teclas button{font-size:clamp(11px,3.3vw,13px);padding:0 2px}
+#cruz{grid-area:c;place-self:center;width:min(44vw,190px,34vh);aspect-ratio:1;touch-action:none;position:relative}
+#cruz svg,#fuego svg{width:100%;height:100%;display:block;pointer-events:none}
+#fuego{grid-area:f;place-self:center;width:min(32vw,132px,26vh);aspect-ratio:1;touch-action:none;background:none;border:0;padding:0;border-radius:50%}
+#fuego.on circle:last-of-type{fill:#ffb08a}
+#palo{transition:transform .05s}
+#teclado{--t:clamp(34px,(100vh - 71vw - 200px)/5,50px);grid-column:1/-1;grid-row:3;align-self:center;display:grid;gap:6px;padding:2px 6px 8px;width:100%;max-width:640px;justify-self:center;touch-action:none}
+#teclado div{display:flex;gap:5px}#teclado .corta{padding:0 5%}
+#teclado button{flex:1 1 0;height:var(--t);min-height:0;padding:0;font-size:19px;font-weight:500;background:#43362c;touch-action:none;border-radius:8px}
+#teclado .m{background:var(--caja);font-size:clamp(10px,2.9vw,13px);font-weight:600;flex-grow:1.5}#teclado .x{flex-grow:4;font-size:14px}#teclado .r{background:#8f3413;font-size:13px;font-weight:600;flex-grow:2.2}
+#teclado button.on,#teclado button[aria-pressed=true]{background:var(--naranja);color:#1b0d05}
+.tecleando #cruz,.tecleando #fuego{display:none}.tecleando canvas{max-height:calc(100vh - 372px)}
+@media(orientation:portrait) and (max-height:640px){.tecleando #teclas .extra{display:none}.tecleando canvas{max-height:calc(100vh - 318px)}}
+@media(orientation:landscape){
+ #maquina{grid-template:"c p f" 1fr "t t t" auto/minmax(120px,1fr) auto minmax(120px,1fr)}
+ #visor{height:100%}canvas{height:100%;width:auto;max-height:none;max-width:100%}
+ #teclas{display:flex;justify-content:center;gap:4px;padding:4px 6px}#teclas button{padding:0 clamp(3px,1vw,8px);font-size:12px}#abc{min-width:66px}
+ #cruz{width:min(21vw,190px)}#fuego{width:min(15vw,130px)}
+ #maquina.tecleando{grid-template:"p k" minmax(0,1fr) "t t" auto/44% 1fr}.tecleando #teclado{--t:clamp(30px,(100vh - 90px)/5,48px);grid-area:k}.tecleando canvas{max-height:100%;height:auto;width:100%}
+}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){#cruz,#fuego{display:none}#maquina{grid-template:"p" 1fr "t" auto/1fr}canvas{max-height:calc(100vh - 70px)}
+ #maquina.tecleando{grid-template:"p" minmax(0,1fr) "k" auto "t" auto/1fr}.tecleando #teclado{--t:38px}.tecleando canvas{height:100%;width:auto;max-height:calc(100vh - 290px)}}
+@media(prefers-reduced-motion:reduce){#palo{transition:none}}
+</style>
+</head>
+<body>
+<main id="inicio">
+ <svg viewBox="0 0 210 150" role="img" aria-label="Joystick clásico"><path d="M14 92h182l12 46H2z" fill="#2a211b"/><path d="M2 138h206v8H2z" fill="#0d0a08"/><ellipse cx="118" cy="104" rx="42" ry="13" fill="#0d0a08"/><path d="M108 28h20l5 76h-30z" fill="#120e0b"/><rect x="104" y="6" width="28" height="42" rx="10" fill="#3a2e26"/><ellipse cx="44" cy="106" rx="19" ry="8" fill="#8f3413"/><ellipse cx="44" cy="102" rx="19" ry="8" fill="#e8622c"/><path d="M76 118q42 14 84 0" fill="none" stroke="#e8622c" stroke-width="3"/></svg>
+ <h1>Atari de bolsillo</h1>
+ <p id="lema">Juega aquí mismo con tus propios juegos: los de tu repositorio privado, o un archivo de este dispositivo.</p>
+ <section id="biblio" aria-labelledby="tBiblio" hidden>
+  <div class="cab"><h2 id="tBiblio">Mi biblioteca</h2><button id="refresca">Actualizar</button><button id="ajustes" aria-expanded="false" aria-controls="conexion">Ajustes</button></div>
+  <input type="search" id="busca" placeholder="Buscar un juego" aria-label="Buscar un juego" autocomplete="off" hidden>
+  <div id="lista"></div>
+ </section>
+ <button class="grande" id="conecta" hidden>Conectar mi biblioteca</button>
+ <section id="conexion" aria-label="Conectar mi biblioteca" hidden>
+  <ol><li>Ten tus juegos en un repositorio <b>privado</b> de GitHub.</li><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crea una llave en GitHub</a>: en «Repository access» elige solo ese repositorio, y en «Permissions» añade «Contents» en modo «Read-only».</li><li>Cópiala y pégala aquí. Se queda en este dispositivo y solo se envía a GitHub.</li></ol>
+  <label>Repositorio<input type="text" id="repo" placeholder="usuario/juegos-atari" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <label>Llave de solo lectura<input type="password" id="llave" placeholder="github_pat_…" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <div class="fila"><button id="olvida" hidden>Desconectar</button><button id="pega">Pegar llave</button><button id="prueba" class="si">Conectar</button></div>
+ </section>
+ <div id="juegos"></div>
+ <label class="grande" id="elige"><span>Elegir archivo del dispositivo</span><input type="file" id="archivo" multiple aria-label="Elegir archivo de juego"></label>
+ <p id="aviso" role="status"></p>
+ <details id="instala"><summary>Ponerlo en la pantalla de inicio</summary><p>En iPhone: ábrelo en Safari, toca Compartir y «Añadir a pantalla de inicio». En Android: menú de Chrome y «Añadir a pantalla de inicio». Conecta la biblioteca desde el icono nuevo: guarda sus datos aparte del navegador.</p></details>
+ <details><summary>Mi juego tiene dos discos</summary><p>En la biblioteca, ponles el mismo nombre acabado en «Disk 1» y «Disk 2»: salen como un solo juego. Con archivos del dispositivo, al elegir marca los dos a la vez. O abre el primero y, dentro del juego, toca «Disco» y «Añadir disco». Cuando el juego pida el segundo, toca «Disco» y ponlo: la partida sigue donde estaba.</p></details>
+ <details><summary>¿Cómo pongo el archivo en el iPhone?</summary><ol><li>Envíatelo por AirDrop, correo o iCloud Drive, o descárgalo.</li><li>Guárdalo en la app Archivos.</li><li>Vuelve aquí, toca «Elegir archivo» y búscalo. Sirven .atr, .atx, .xfd, .xex, .car y .zip.</li></ol></details>
+ <details><summary>No se oye nada</summary><p>Dentro del juego, toca «Sonido» hasta que quede en naranja: debe sonar un pitido. Si no suena, sube el volumen con el juego abierto y quita el modo silencio del iPhone.</p></details>
+ <details><summary>El juego me pide escribir</summary><p>Toca «Teclado» dentro del juego: aparece el del Atari con números, letras y RETURN. Tócalo otra vez para volver a la palanca. En el ordenador, con «Teclado» activado escribes con el tuyo.</p></details>
+ <details><summary>Teclado, mando y licencias</summary><p>Teclado: flechas para moverte, Z o Ctrl para disparar, 1 START, 2 SELECT, 3 OPTION, Espacio y Enter como en el Atari. También sirve un mando conectado.</p><p>Usa <a href="https://atari800.github.io/" style="color:inherit">Atari800 5.0.0</a> (GPL v2, con un añadido para guardar la partida; <a href="COPYING.txt">licencia</a> y <a href="fuente/LEEME.txt">código</a>) con el sistema libre Altirra OS, de Avery Lee. No incluye juegos.</p></details>
+</main>
+<section id="maquina" hidden aria-label="Consola">
+ <div id="visor"><canvas id="tv" width="336" height="240"></canvas><div id="mensaje" role="status" hidden></div><div id="panel" role="dialog" aria-label="Discos" hidden><h2>Discos</h2><div id="listaDiscos" style="display:grid;gap:8px"></div><label>Añadir disco<input type="file" id="otroDisco" multiple aria-label="Añadir disco"></label><p>«Poner» cambia el disco sin perder la partida. «Arrancar» empieza de cero con ese disco.</p><button id="cierraPanel">Volver al juego</button></div></div>
+ <div id="teclas">
+  <button data-consola="1">START</button><button data-consola="2">SELECT</button><button data-consola="4">OPTION</button><button id="alto" aria-pressed="false">Pausa</button>
+  <button id="abc" aria-pressed="false" aria-controls="teclado">Teclado</button><button id="disco">Disco</button><button id="rapido" aria-pressed="false">Acelerar</button>
+  <button id="guarda" class="extra">Guardar</button><button id="recupera" class="extra">Recuperar</button><button id="sonido" class="extra" aria-pressed="true">Sonido</button><button id="salir" class="extra">Salir</button>
+ </div>
+ <div id="teclado" role="group" aria-label="Teclado del Atari" hidden></div>
+ <div id="cruz" role="application" aria-label="Palanca de dirección"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="#2a211b"/><g fill="#8a7763"><path d="M100 14l13 20H87zM100 186l13-20H87zM14 100l20-13v26zM186 100l-20-13v26z"/></g><circle cx="100" cy="100" r="58" fill="#0d0a08"/><g id="palo"><circle cx="100" cy="100" r="42" fill="#3a2e26"/><circle cx="100" cy="96" r="34" fill="#4d3e33"/></g></svg></div>
+ <button id="fuego" aria-label="Disparo: cambiar de personaje"><svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="54" fill="#8f3413"/><circle cx="60" cy="58" r="52" fill="#e8622c"/></svg></button>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i), W=336, H=240;
+let M=null, corriendo=false, juego=null, puesto=0, ctx=null, nodo=null, rapido=false, sonido=true, alto=false;
+let toque=0, disparo=0, consola=0;
+const pulsadas=new Set();
+
+/* ---------- juegos y partidas guardados en este dispositivo ---------- */
+const abreBD=()=>new Promise((s,n)=>{const r=indexedDB.open('atari-bolsillo',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)});
+const bd=async(modo,f)=>{const d=await abreBD();return new Promise((s,n)=>{const t=d.transaction('k',modo),r=f(t.objectStore('k'));t.oncomplete=()=>{d.close();s(r.result)};t.onerror=()=>n(t.error)})};
+const lee=k=>bd('readonly',o=>o.get(k)).catch(()=>null), pon=(k,v)=>bd('readwrite',o=>o.put(v,k)).then(()=>true,()=>false), borra=k=>bd('readwrite',o=>o.delete(k)).catch(()=>{});
+const claves=()=>bd('readonly',o=>o.getAllKeys()).catch(()=>[]);
+/* los juegos de la biblioteca no se guardan en el dispositivo: solo sus partidas */
+const guardaJuego=()=>juego.nube?Promise.resolve(true):pon('juego:'+juego.nombre,{...juego,cuando:Date.now()});
+const bonito=n=>n.replace(/\.\w{2,4}$/,'').replace(/^[0-9a-f]{8}-/,'').replaceAll('_',' ');
+
+/* ---------- archivos: sueltos o dentro de un .zip ---------- */
+const EXT=/\.(atr|atx|xfd|dcm|pro|xex|com|exe|car|bas)$/i;
+async function deZip(d){
+ const v=new DataView(d.buffer,d.byteOffset,d.byteLength),o=[];let e=d.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('El .zip está dañado.');
+ let p=v.getUint32(e+16,true);const T=new TextDecoder();
+ for(let i=v.getUint16(e+10,true);i--;){const met=v.getUint16(p+10,true),tam=v.getUint32(p+20,true),ln=v.getUint16(p+28,true),ex=v.getUint16(p+30,true),co=v.getUint16(p+32,true),l=v.getUint32(p+42,true),nombre=T.decode(d.subarray(p+46,p+46+ln)).split('/').pop();
+  p+=46+ln+ex+co;if(!EXT.test(nombre))continue;const ini=l+30+v.getUint16(l+26,true)+v.getUint16(l+28,true),trozo=d.subarray(ini,ini+tam);
+  o.push({nombre,datos:met===0?trozo.slice():new Uint8Array(await new Response(new Blob([trozo]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())})}
+ return o}
+async function abre(lista,enOrden){const o=[];
+ for(const f of lista){const d=new Uint8Array(await f.arrayBuffer());
+  if(d[0]===0x50&&d[1]===0x4b){const z=await deZip(d);if(!z.length)throw new Error('«'+f.name+'» no contiene ningún juego de Atari.');o.push(...z)}else o.push({nombre:f.name,datos:d})}
+ return enOrden&&lista.length>1?o:o.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es',{numeric:true}))}
+
+/* ---------- biblioteca: un repositorio privado de GitHub, leído con una llave de solo lectura ---------- */
+const JUEGO=/\.(atr|atx|xfd|dcm|pro|xex|com|exe|car|bas|zip)$/i;
+let conexion=null,titulos=[];
+async function pide(c,ruta,crudo){
+ let r;try{r=await fetch('https://api.github.com/repos/'+c.repo.split('/').map(encodeURIComponent).join('/')+ruta,{headers:{Authorization:'Bearer '+c.llave,Accept:crudo?'application/vnd.github.raw+json':'application/vnd.github+json'},cache:'no-store'})}
+ catch(e){throw new Error('No hay conexión con GitHub. Revisa Internet y prueba otra vez.')}
+ if(r.status===401)throw new Error('GitHub no acepta la llave: puede estar mal copiada o caducada.');
+ if(r.status===403||r.status===429)throw new Error('GitHub no deja leer ahora. Revisa los permisos de la llave o espera unos minutos.');
+ if(r.status===409)return {tree:[]}; /* repositorio recién creado, aún vacío */
+ if(r.status===404)throw new Error(crudo?'Ese juego ya no está en el repositorio. Toca «Actualizar».':'No encuentro «'+c.repo+'». Revisa el nombre, y que la llave tenga permiso para ese repositorio.');
+ if(!r.ok)throw new Error('GitHub respondió con el error '+r.status+'.');
+ return crudo?new Uint8Array(await r.arrayBuffer()):r.json()}
+/* «Juego (Disk 1).atr» y «Juego (Disk 2).atr» son un solo juego */
+const DISCO=/[\s\-([]*(?:\b(?:disk|disc|disco|side|cara|parte)\s*-?\s*(?:\d{1,2}|[a-h])\b(?:\s*(?:of|de)\s*\d+)?|\bd\d\s?s[\dab]\b)[\])]*/i;
+function agrupa(rutas){
+ const g=new Map();
+ for(const ruta of rutas){const i=ruta.lastIndexOf('/')+1,n=bonito(ruta.slice(i)),k=ruta.slice(0,i)+n.replace(DISCO,'').trim().toLowerCase();(g.get(k)||g.set(k,[]).get(k)).push([ruta,n])}
+ const l=[];for(const v of g.values()){v.sort((a,b)=>a[0].localeCompare(b[0],'es',{numeric:true}));if(v.every(x=>DISCO.test(x[1])))l.push({largo:v[0][1].replace(DISCO,' ').trim(),rutas:v.map(x=>x[0])});else for(const x of v)l.push({largo:x[1],rutas:[x[0]]})}
+ /* sin año ni editorial entre paréntesis, salvo que así se confundan dos versiones */
+ for(const j of l)j.corto=j.largo.replace(/\s*[([][^)\]]*[)\]]/g,'').trim().replace(/^(.+), (The|A|An|El|La|Los|Las)$/i,'$2 $1')||j.largo;
+ const n={};for(const j of l)n[j.corto]=(n[j.corto]||0)+1;for(const j of l)j.titulo=n[j.corto]>1?j.largo:j.corto;
+ return l.sort((a,b)=>a.titulo.localeCompare(b.titulo,'es',{numeric:true}))}
+async function trae(c){const d=await pide(c,'/git/trees/HEAD?recursive=1');return agrupa(d.tree.filter(x=>x.type==='blob'&&JUEGO.test(x.path)).map(x=>x.path))}
+let trayendo=false;
+async function juegaNube(t,b){
+ if(trayendo)return;trayendo=true;b.setAttribute('aria-busy',true);const antes=b.innerHTML,m=b.querySelector('small')||b.appendChild(document.createElement('small'));m.textContent='Trayendo…';$('aviso').textContent='Trayendo «'+t.titulo+'»…';
+ try{const o=[];for(const ruta of t.rutas)o.push(new File([await pide(conexion,'/contents/'+ruta.split('/').map(encodeURIComponent).join('/'),true)],ruta.split('/').pop()));
+  await juega({nombre:'nube/'+t.rutas[0],discos:await abre(o,true),nube:true})}
+ catch(e){$('aviso').textContent=e.message;$('aviso').scrollIntoView({block:'center'})}
+ b.innerHTML=antes;b.removeAttribute('aria-busy');trayendo=false}
+function pintaBiblio(){
+ const q=$('busca').value.trim().toLowerCase(),l=titulos.filter(t=>t.largo.toLowerCase().includes(q)||t.titulo.toLowerCase().includes(q));
+ $('biblio').hidden=!conexion;$('inicio').classList.toggle('con',!!conexion);$('conecta').hidden=!!conexion||!$('conexion').hidden;$('busca').hidden=titulos.length<9;$('olvida').hidden=!conexion;$('elige').classList.toggle('dos',!!conexion||!$('conecta').hidden||$('juegos').childElementCount>0);
+ $('lista').replaceChildren(...l.map(t=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t.titulo;b.append(s);if(t.rutas.length>1){const m=document.createElement('small');m.textContent=t.rutas.length+' discos';b.append(m)}b.onclick=()=>juegaNube(t,b);return b}));
+ if(conexion&&!l.length){const p=document.createElement('p');p.textContent=titulos.length?'Ningún juego se llama así.':'El repositorio aún no tiene juegos. Súbelos en GitHub con «Add file» y toca «Actualizar».';$('lista').append(p)}}
+const verConexion=v=>{$('conexion').hidden=!v;$('ajustes').setAttribute('aria-expanded',v);if(v){$('repo').value=conexion?.repo||(/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'usuario')+'/juegos-atari';$('llave').value='';$('llave').placeholder=conexion?'La de ahora sigue puesta':'github_pat_…'}pintaBiblio()};
+$('conecta').onclick=()=>verConexion(true);$('ajustes').onclick=()=>verConexion($('conexion').hidden);$('busca').oninput=pintaBiblio;
+$('pega').onclick=async()=>{try{$('llave').value=(await navigator.clipboard.readText()).trim();$('aviso').textContent='Llave pegada. Toca «Conectar».'}catch(e){$('llave').focus();$('aviso').textContent='Mantén el dedo en el campo de la llave y elige «Pegar».'}};
+$('prueba').onclick=async()=>{
+ const c={repo:$('repo').value.trim().replace(/^https?:\/\/(www\.)?github\.com\//,'').replace(/(\.git)?\/*$/,''),llave:$('llave').value.trim()||conexion?.llave||''};
+ if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)){$('aviso').textContent='El repositorio se escribe así: usuario/juegos-atari';return}
+ if(!c.llave){$('aviso').textContent='Falta la llave.';return}
+ $('aviso').textContent='Conectando…';$('prueba').disabled=true;
+ try{titulos=await trae(c);conexion=c;const ok=await pon('conexion',c);await pon('titulos',titulos);$('llave').value='';verConexion(false);$('aviso').textContent=ok?'Conectado.':'Conectado, pero este navegador no deja recordarlo.'}
+ catch(e){$('aviso').textContent=e.message}$('prueba').disabled=false};
+$('olvida').onclick=async()=>{conexion=null;titulos=[];await borra('conexion');await borra('titulos');verConexion(false);$('aviso').textContent='Desconectado. La llave ya no está en este dispositivo.'};
+async function refresca(callado){if(!conexion)return;if(!callado)$('aviso').textContent='Actualizando…';
+ try{titulos=await trae(conexion);await pon('titulos',titulos);pintaBiblio();if(!callado)$('aviso').textContent=titulos.length===1?'1 juego.':titulos.length+' juegos.'}catch(e){$('aviso').textContent=e.message}}
+$('refresca').onclick=()=>refresca(false);
+(async()=>{conexion=await lee('conexion')||null;titulos=await lee('titulos')||[];pintaBiblio();refresca(true)})();
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('instala').hidden=true;
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- emulador ---------- */
+const script=src=>new Promise((s,n)=>{const e=document.createElement('script');e.src=src;e.onload=s;e.onerror=()=>n(new Error('No se pudo cargar '+src));document.head.append(e)});
+async function prepara(){
+ if(M)return;
+ const intenta=async js=>{await script(js);const m=await Atari800({locateFile:f=>f,print(){},printErr(){}});if(!m._emu_inicia())throw new Error('El emulador no arrancó');m.FS.mkdir('/d');m.FS.chdir('/d');return m};
+ try{M=await intenta('atari800.js')}catch(e){console.warn('Sin WebAssembly, uso la versión JavaScript:',e);M=await intenta('atari800-js.js')}
+}
+const ruta=i=>'/d/disco'+(i?i+1:'')+((/\.\w{2,4}$/.exec(juego.discos[i].nombre)||['.atr'])[0].toLowerCase());
+const llama=(f,i)=>M.ccall(f,'number',['string'],[ruta(i)]);
+async function juega(j,i=0){
+ $('aviso').textContent='Preparando el Atari…';juego=j;
+ try{
+  await prepara();
+  j.discos.forEach((d,k)=>M.FS.writeFile(ruta(k),d.datos));
+  if(!llama('emu_carga',i))throw new Error('«'+j.discos[i].nombre+'» no parece un juego de Atari de 8 bits.');
+  puesto=i;await guardaJuego();
+  $('aviso').textContent='';$('inicio').hidden=true;$('maquina').hidden=false;$('panel').hidden=true;corriendo=true;hechos=0;porTeclear=[];tecla=0;ponTeclado(false);detiene(false);t0=0;deuda=0;
+  $('recupera').disabled=!(await lee('partida:'+j.nombre));pintaDiscos();
+  di('El disco tarda unos 30 segundos. «Acelerar» lo acorta.',6000);return true;
+ }catch(e){$('aviso').textContent=e.message||'No se pudo abrir el archivo.';return false}
+}
+const pant=$('tv').getContext('2d'),img=pant.createImageData(W,H);
+function mandos(){
+ let j=toque|(disparo?16:0),c=consola;
+ const p=k=>pulsadas.has(k);
+ if(p('ArrowUp'))j|=1;if(p('ArrowDown'))j|=2;if(p('ArrowLeft'))j|=4;if(p('ArrowRight'))j|=8;
+ if(escribe)return [j,0,c];
+ if(p('KeyZ')||p('ControlLeft')||p('ControlRight')||p('KeyX'))j|=16;
+ if(p('Digit1'))c|=1;if(p('Digit2'))c|=2;if(p('Digit3'))c|=4;
+ let j2=0;
+ [...(navigator.getGamepads?.()||[])].filter(Boolean).slice(0,2).forEach((g,i)=>{const b=n=>g.buttons[n]?.pressed,[x=0,y=0]=g.axes;
+  const v=(y<-.5||b(12)?1:0)|(y>.5||b(13)?2:0)|(x<-.5||b(14)?4:0)|(x>.5||b(15)?8:0)|(b(0)||b(1)||b(2)?16:0);
+  if(i)j2|=v;else{j|=v;if(b(9))c|=1;if(b(8))c|=2}});
+ return [j,j2,c];
+}
+/* ---------- teclado del Atari ----------
+   Cada pulsación se convierte en 4 cuadros con la tecla abajo y 4 arriba, vaya el juego normal o acelerado. */
+const COD={' ':33,'\n':12,'\b':52,'\t':44,'\x1b':28,'!':95,'"':94,'#':90,'$':88,'%':93,'&':91,"'":115,'@':117,'(':112,')':114,'<':54,'>':55,'=':15,'?':102,'-':14,'+':6,'*':7,'/':38,':':66,';':2,',':32,'.':34,'←':134,'→':135,'↑':142,'↓':143,Caps:60};
+[63,21,18,58,42,56,61,57,13,1,5,0,37,35,8,10,47,40,62,45,11,16,46,22,43,23].forEach((c,i)=>COD[String.fromCharCode(97+i)]=c);
+[50,31,30,26,24,29,27,51,53,48].forEach((c,i)=>COD[i]=c);
+let escribe=false,capa=0,shift=false,ctrl=false,porTeclear=[],tecla=0,nTecla=0,rep=0;
+function tecleo(){
+ if(!tecla){if(!porTeclear.length)return 0;tecla=porTeclear.shift();nTecla=0}
+ if(++nTecla<=4)return tecla;
+ if(nTecla>=8)tecla=0;
+ return 0}
+function mete(k){
+ if(porTeclear.length>40)return;
+ if(k==='Break'){porTeclear.push(0x200);return}
+ let c=COD[k];if(c===undefined)return;if(shift)c|=64;if(ctrl)c|=128;porTeclear.push(0x100|c);
+ if(shift||ctrl){shift=ctrl=false;modos()}}
+const FILAS=[['1234567890','qwertyuiop','asdfghjkl',['Shift',...'zxcvbnm','\b'],['Capa','\x1b',' ','.','\n']],
+ ['1234567890','!"#$%&\'@()','-=+*/:;?<>',[...'←↑↓→','\t','Caps','Ctrl','Break','\b'],['Capa','\x1b',' ',',','\n']]];
+const ROT={'\b':'⌫','\n':'RETURN','\x1b':'ESC','\t':'TAB',' ':'ESPACIO',Shift:'⇧',Caps:'CAPS',Ctrl:'CTRL',Break:'BREAK'},NOM={'\b':'Borrar',Shift:'Mayúsculas','←':'Cursor izquierda','→':'Cursor derecha','↑':'Cursor arriba','↓':'Cursor abajo'};
+function pintaTeclado(){
+ $('teclado').replaceChildren(...FILAS[capa].map(f=>{const d=document.createElement('div');if(f.length===9&&!Array.isArray(f))d.className='corta';
+  for(const k of f){const b=document.createElement('button');b.dataset.k=k;b.tabIndex=-1;b.textContent=k==='Capa'?(capa?'ABC':'#+='):ROT[k]||k.toUpperCase();if(NOM[k])b.ariaLabel=NOM[k];
+   b.className=k===' '?'x':k==='\n'?'r':k.length>1||'\b\x1b\t'.includes(k)?'m':'';d.append(b)}return d}));modos()}
+function modos(){for(const b of $('teclado').querySelectorAll('button')){if(b.dataset.k==='Shift')b.setAttribute('aria-pressed',shift);if(b.dataset.k==='Ctrl')b.setAttribute('aria-pressed',ctrl)}}
+function ponTeclado(v){escribe=v;capa=0;shift=ctrl=false;clearTimeout(rep);$('teclado').hidden=!v;$('maquina').classList.toggle('tecleando',v);$('abc').setAttribute('aria-pressed',v);$('abc').textContent=v?'Palanca':'Teclado';if(v)pintaTeclado()}
+$('abc').onclick=()=>{ponTeclado(!escribe);$('abc').blur()};
+$('teclado').addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(rep);
+ /* si el dedo cae entre dos teclas, vale la más cercana */
+ const d=b=>{const r=b.getBoundingClientRect();return Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom))};
+ const b=e.target.closest('button')||[...$('teclado').querySelectorAll('button')].sort((a,z)=>d(a)-d(z))[0],k=b.dataset.k;
+ if(k==='Capa'){capa=1-capa;pintaTeclado();return}
+ if(k==='Shift'){shift=!shift;modos();return}
+ if(k==='Ctrl'){ctrl=!ctrl;if(ctrl)capa=0;pintaTeclado();if(ctrl)di('CTRL + la próxima tecla');return}
+ b.classList.add('on');setTimeout(()=>b.classList.remove('on'),130);mete(k);
+ rep=setTimeout(function r(){if(!porTeclear.length)mete(k);rep=setTimeout(r,110)},450)});
+for(const x of['pointerup','pointercancel'])document.addEventListener(x,()=>clearTimeout(rep));
+let hechos=0;
+function cuadro(oir){
+ hechos++;
+ const [a,b,c]=mandos();
+ M._emu_cuadro(a,b,c,tecleo()||(pulsadas.has('Space')?0x121:pulsadas.has('Enter')?0x10c:0));
+ if(oir)suena();
+}
+let t0=0,deuda=0;const PASO=1000/59.9227;
+const pinta=()=>{img.data.set(M.HEAPU8.subarray(M._emu_imagen(),M._emu_imagen()+W*H*4));pant.putImageData(img,0,0)};
+function bucle(t){
+ requestAnimationFrame(bucle);
+ if(!corriendo||alto||document.hidden){t0=t;return}
+ deuda+=Math.min(t-(t0||t),100);t0=t;
+ let n=0;
+ if(rapido){for(;n<6;n++)cuadro(false);deuda=0}
+ else while(deuda>=PASO&&n<5){cuadro(true);deuda-=PASO;n++}
+ if(n)pinta();
+}
+requestAnimationFrame(bucle);
+
+/* ---------- sonido ----------
+   El iPhone solo deja sonar tras un toque completo, y silencia el audio web en modo silencio salvo que
+   también suene un <audio>. Por eso se activa en cada toque y se acompaña de una pista muda. */
+const N=16384,cola=new Float32Array(N);let ini=0,fin=0,fase=0,ult=0,muda=null;
+function pistaMuda(){const n=8000,b=new DataView(new ArrayBuffer(44+n*2)),s=(p,t)=>[...t].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));
+ s(0,'RIFF');b.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,16000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*2,true);
+ const a=document.createElement('audio');a.loop=true;a.setAttribute('playsinline','');a.src=URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}));return a}
+function audio(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=rotulo;
+   nodo=ctx.createScriptProcessor(1024,0,1);
+   nodo.onaudioprocess=e=>{const o=e.outputBuffer.getChannelData(0),r=44100/ctx.sampleRate;
+    for(let i=0;i<o.length;i++){fase+=r;while(fase>=1){fase--;if(ini!==fin){ult=cola[ini];ini=(ini+1)%N}else ult*=.995}o[i]=sonido?ult:0}};
+   nodo.connect(ctx.destination)}
+  if(ctx.state!=='running')ctx.resume()?.catch?.(()=>{});
+ }catch(e){console.warn('Sin sonido',e)}
+ try{muda??=pistaMuda();if(muda.paused)muda.play()?.catch?.(()=>{})}catch(e){}
+ rotulo();
+}
+const rotulo=()=>{$('sonido').setAttribute('aria-pressed',sonido&&ctx?.state==='running')};
+for(const x of['touchend','pointerup','click','keydown'])document.addEventListener(x,audio,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){muda?.pause();ctx?.suspend?.();pulsadas.clear()}});
+function pitido(){try{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
+function suena(){
+ const b=M._emu_sonido_bytes(),c=M._emu_canales(),d=new Int16Array(M.HEAPU8.buffer,M._emu_sonido(),b>>1);
+ for(let i=0;i<d.length;i+=c){const s=(fin+1)%N;if(s===ini)break;cola[fin]=d[i]/32768*.8;fin=s}
+ if((fin-ini+N)%N>7000)ini=(fin-3000+N)%N;
+}
+
+/* ---------- controles ---------- */
+let mudo;function di(t,ms=1800){$('mensaje').textContent=t;$('mensaje').hidden=false;clearTimeout(mudo);mudo=setTimeout(()=>$('mensaje').hidden=true,ms)}
+const cruz=$('cruz');let dedo=null;
+function dir(e){const r=cruz.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ if(Math.hypot(x,y)<.1)toque=0;else toque=[8,8|2,2,2|4,4,4|1,1,1|8][(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8];
+ $('palo').setAttribute('transform',`translate(${(toque&8?16:0)-(toque&4?16:0)} ${(toque&2?16:0)-(toque&1?16:0)})`)}
+cruz.addEventListener('pointerdown',e=>{e.preventDefault();dedo=e.pointerId;cruz.setPointerCapture(dedo);dir(e)});
+cruz.addEventListener('pointermove',e=>e.pointerId===dedo&&dir(e));
+for(const x of['pointerup','pointercancel','lostpointercapture'])cruz.addEventListener(x,e=>{if(e.pointerId===dedo){dedo=null;toque=0;$('palo').removeAttribute('transform')}});
+const mant=(el,si,no)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);si()});for(const x of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(x,no)};
+mant($('fuego'),()=>{disparo=1;$('fuego').classList.add('on')},()=>{disparo=0;$('fuego').classList.remove('on')});
+document.querySelectorAll('[data-consola]').forEach(b=>mant(b,()=>consola|=+b.dataset.consola,()=>consola&=~+b.dataset.consola));
+document.addEventListener('touchmove',e=>{if(!$('maquina').hidden&&!e.target.closest('#panel'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,a'))e.preventDefault()});
+addEventListener('keydown',e=>{if(!corriendo||e.metaKey||e.target.closest?.('button,input'))return;
+ if(escribe&&!/^Arrow/.test(e.code)){const k={Enter:'\n',Backspace:'\b',Tab:'\t',Escape:'\x1b',Pause:'Break',CapsLock:'Caps'}[e.key]||e.key.toLowerCase();
+  if(!(k in COD)&&k!=='Break')return;e.preventDefault();if(e.repeat&&porTeclear.length)return;if(e.ctrlKey)ctrl=true;mete(k);return}
+ pulsadas.add(e.code);if(/^(Arrow|Space)/.test(e.code))e.preventDefault()});
+addEventListener('keyup',e=>pulsadas.delete(e.code));addEventListener('blur',()=>pulsadas.clear());
+const detiene=v=>{alto=v;$('alto').setAttribute('aria-pressed',v)};
+$('alto').onclick=e=>{detiene(!alto);e.currentTarget.blur()};
+$('rapido').onclick=e=>{rapido=!rapido;e.currentTarget.setAttribute('aria-pressed',rapido);e.currentTarget.blur()};
+let oia=null;$('sonido').addEventListener('pointerdown',()=>oia=sonido&&ctx?.state==='running');   /* antes de que el propio toque lo active */
+$('sonido').onclick=e=>{const b=e.currentTarget,iba=oia??(sonido&&ctx?.state==='running');oia=null;sonido=!iba;audio();if(sonido)setTimeout(()=>{pitido();di(ctx?.state==='running'?'Sonido activado: ¿oyes el pitido?':'El navegador aún bloquea el sonido; toca otra vez',2600)},120);rotulo();b.blur()};
+$('guarda').onclick=async()=>{const p=M._emu_guarda(),d=M.HEAPU8.slice(p,p+M._emu_estado_bytes());const ok=await pon('partida:'+juego.nombre,d)&&await pon('puesto:'+juego.nombre,puesto);di(ok?'Partida guardada':'Este navegador no deja guardar');if(ok)$('recupera').disabled=false;$('guarda').blur()};
+$('recupera').onclick=async()=>{const d=await lee('partida:'+juego.nombre);const todo=d?.length===M._emu_estado_bytes();if(todo||d?.length===M._emu_estado_viejo()){M.HEAPU8.set(d,M._emu_estado());const n=await lee('puesto:'+juego.nombre)||0;puesto=n<juego.discos.length?n:0;M.ccall('emu_restaura','number',['string','number'],[ruta(puesto),+todo]);pintaDiscos();di('Partida recuperada')}$('recupera').blur()};
+$('salir').onclick=()=>{corriendo=false;rapido=false;$('rapido').setAttribute('aria-pressed',false);ini=fin;$('maquina').hidden=true;$('inicio').hidden=false;portada()};
+
+/* ---------- discos ---------- */
+const boton=(t,f,cl)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(cl)b.className=cl;return b};
+function pintaDiscos(){
+ $('disco').textContent=juego.discos.length>1?'Disco '+(puesto+1):'Disco';
+ $('listaDiscos').replaceChildren(...juego.discos.map((d,i)=>{const f=document.createElement('div'),n=document.createElement('b');f.className='fila';n.textContent=(i+1)+'. '+bonito(d.nombre);
+  const p=boton(i===puesto?'Puesto':'Poner',()=>pone(i));p.disabled=i===puesto;f.append(n,p,boton('Arrancar',()=>juega(juego,i)));return f}));
+}
+function pone(i){if(!llama('emu_disco',i)){di('Ese archivo no es un disco',2600);return}puesto=i;pintaDiscos();$('panel').hidden=true;detiene(false);di('Disco '+(i+1)+' puesto. Sigue en el juego.',3000)}
+$('disco').onclick=()=>{pintaDiscos();detiene(true);$('panel').hidden=false;$('disco').blur()};
+$('cierraPanel').onclick=()=>{$('panel').hidden=true;detiene(false)};
+$('otroDisco').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;
+ try{for(const d of await abre(l)){juego.discos.push(d);M.FS.writeFile(ruta(juego.discos.length-1),d.datos)}await guardaJuego();pintaDiscos()}catch(x){di(x.message,3500)}};
+$('archivo').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;
+ try{const d=await abre(l);const ya=await lee('juego:'+d[0].nombre);if(ya&&d.length===1&&ya.discos.length>1){ya.discos[0]=d[0];juega(ya)}else juega({nombre:d[0].nombre,discos:d})}catch(x){$('aviso').textContent=x.message}};
+async function portada(){
+ const u=await lee('ultimo');if(u){await pon('juego:'+u.nombre,{nombre:u.nombre,discos:[u],cuando:Date.now()});await borra('ultimo')}
+ const l=(await Promise.all((await claves()).filter(k=>String(k).startsWith('juego:')).map(lee))).filter(Boolean).sort((a,b)=>b.cuando-a.cuando);
+ $('juegos').replaceChildren(...l.map(j=>{const f=document.createElement('div');f.className='fila';let seguro=false;
+  const q=boton('Quitar',async()=>{if(!seguro){seguro=true;q.textContent='¿Seguro?';return}for(const k of['juego:','partida:','puesto:'])await borra(k+j.nombre);portada()},'quita');
+  f.append(boton('Jugar a '+bonito(j.nombre)+(j.discos.length>1?' ('+j.discos.length+' discos)':''),()=>juega(j),'grande'),q);return f}));
+ pintaBiblio()}
+portada();
+window.__emu={get corriendo(){return corriendo},get cuadros(){return hechos},get puesto(){return puesto},avanza(n){for(let i=0;i<n;i++)cuadro(false);pinta()},memoria:a=>M.HEAPU8[M._emu_memoria()+a]};
+}
+</script>
+</body>
+</html>
