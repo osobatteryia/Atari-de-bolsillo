@@ -37,7 +37,8 @@ button:disabled{opacity:.4}
 #juegos{display:grid;gap:8px}#juegos:empty{display:none}.fila{display:flex;gap:8px}.fila .grande{flex:1}.fila .quita{flex:none;min-height:60px;border-radius:14px}
 #panel{position:absolute;inset:0;background:#0d0a08f2;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:2}
 #panel h2{margin:0;font-size:17px}#panel .fila{align-items:center;flex-wrap:wrap}#panel .fila b{flex:1 1 120px;font-size:14px;overflow-wrap:anywhere;font-weight:600}#panel p{margin:0;font-size:14px;color:var(--tenue)}
-#panel label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--linea);border-radius:10px;background:var(--caja);font-size:15px;font-weight:600;overflow:hidden}#panel input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#panel>label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--linea);border-radius:10px;background:var(--caja);font-size:15px;font-weight:600;overflow:hidden}#panel>label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+#desdeBiblio{display:grid;gap:8px;border-top:1px solid var(--linea);padding-top:10px}#desdeBiblio h3{margin:0;font-size:15px}#listaNube{display:grid;gap:8px}#listaNube .fila{border-bottom:1px solid #2a211b;padding-bottom:6px}#listaNube button[aria-busy=true]{border-color:var(--naranja)}#avisoPanel:empty{display:none}#avisoPanel{color:var(--crema)!important}
 #inicio.con>svg,#inicio.con>#lema{display:none}#inicio.con>:first-child+h1{font-size:30px;margin-top:0}#inicio.con>:last-child{margin-bottom:0}#lista [aria-busy=true]{border-color:var(--naranja)}
 #biblio{display:grid;gap:10px}#biblio h2{margin:0;font-size:19px}.cab{display:flex;align-items:center;gap:8px}.cab h2{flex:1}
 #lista{display:grid;gap:8px}#lista button{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:14px;padding:8px 16px;font-size:17px;line-height:1.25;text-align:left}#lista span{flex:1;overflow-wrap:anywhere}#lista small{color:inherit;opacity:.75;font-weight:500;font-size:13px;white-space:nowrap}
@@ -99,14 +100,14 @@ canvas{width:100%;max-height:62vh;aspect-ratio:7/5;object-fit:contain;image-rend
  <label class="grande" id="elige"><span>Elegir archivo del dispositivo</span><input type="file" id="archivo" multiple aria-label="Elegir archivo de juego"></label>
  <p id="aviso" role="status"></p>
  <details id="instala"><summary>Ponerlo en la pantalla de inicio</summary><p>En iPhone: ábrelo en Safari, toca Compartir y «Añadir a pantalla de inicio». En Android: menú de Chrome y «Añadir a pantalla de inicio». Conecta la biblioteca desde el icono nuevo: guarda sus datos aparte del navegador.</p></details>
- <details><summary>Mi juego tiene dos discos</summary><p>En la biblioteca, ponles el mismo nombre acabado en «Disk 1» y «Disk 2»: salen como un solo juego. Con archivos del dispositivo, al elegir marca los dos a la vez. O abre el primero y, dentro del juego, toca «Disco» y «Añadir disco». Cuando el juego pida el segundo, toca «Disco» y ponlo: la partida sigue donde estaba.</p></details>
+ <details><summary>Mi juego tiene dos discos</summary><p>En la biblioteca, ponles el mismo nombre acabado en «Disk 1» y «Disk 2», o en «lado1» y «lado2»: salen como un solo juego. Cuando el juego pida otro disco, toca «Disco» y, en «De mi biblioteca», toca «Poner» junto al que pide: la partida sigue donde estaba. Con archivos del dispositivo, al elegir marca los dos a la vez, o añade el segundo con «Añadir disco del teléfono».</p></details>
  <details><summary>¿Cómo pongo el archivo en el iPhone?</summary><ol><li>Envíatelo por AirDrop, correo o iCloud Drive, o descárgalo.</li><li>Guárdalo en la app Archivos.</li><li>Vuelve aquí, toca «Elegir archivo» y búscalo. Sirven .atr, .atx, .xfd, .xex, .car y .zip.</li></ol></details>
  <details><summary>No se oye nada</summary><p>Dentro del juego, toca «Sonido» hasta que quede en naranja: debe sonar un pitido. Si no suena, sube el volumen con el juego abierto y quita el modo silencio del iPhone.</p></details>
  <details><summary>El juego me pide escribir</summary><p>Toca «Teclado» dentro del juego: aparece el del Atari con números, letras y RETURN. Tócalo otra vez para volver a la palanca. En el ordenador, con «Teclado» activado escribes con el tuyo.</p></details>
  <details><summary>Teclado, mando y licencias</summary><p>Teclado: flechas para moverte, Z o Ctrl para disparar, 1 START, 2 SELECT, 3 OPTION, Espacio y Enter como en el Atari. También sirve un mando conectado.</p><p>Usa <a href="https://atari800.github.io/" style="color:inherit">Atari800 5.0.0</a> (GPL v2, con un añadido para guardar la partida; <a href="COPYING.txt">licencia</a> y <a href="fuente/LEEME.txt">código</a>) con el sistema libre Altirra OS, de Avery Lee. No incluye juegos.</p></details>
 </main>
 <section id="maquina" hidden aria-label="Consola">
- <div id="visor"><canvas id="tv" width="336" height="240"></canvas><div id="mensaje" role="status" hidden></div><div id="panel" role="dialog" aria-label="Discos" hidden><h2>Discos</h2><div id="listaDiscos" style="display:grid;gap:8px"></div><label>Añadir disco<input type="file" id="otroDisco" multiple aria-label="Añadir disco"></label><p>«Poner» cambia el disco sin perder la partida. «Arrancar» empieza de cero con ese disco.</p><button id="cierraPanel">Volver al juego</button></div></div>
+ <div id="visor"><canvas id="tv" width="336" height="240"></canvas><div id="mensaje" role="status" hidden></div><div id="panel" role="dialog" aria-label="Discos" hidden><h2>Discos</h2><div id="listaDiscos" style="display:grid;gap:8px"></div><p>«Poner» cambia el disco sin perder la partida. «Arrancar» empieza de cero con ese disco.</p><section id="desdeBiblio" aria-labelledby="tNube"><h3 id="tNube">De mi biblioteca</h3><p id="avisoPanel" role="status"></p><input type="search" id="buscaPanel" placeholder="Buscar un disco" aria-label="Buscar un disco de la biblioteca" autocomplete="off" hidden><div id="listaNube"></div><button id="conectaPanel" hidden>Conectar mi biblioteca</button></section><label>Añadir disco del teléfono<input type="file" id="otroDisco" multiple aria-label="Añadir disco del teléfono"></label><button id="cierraPanel">Volver al juego</button></div></div>
  <div id="teclas">
   <button data-consola="1">START</button><button data-consola="2">SELECT</button><button data-consola="4">OPTION</button><button id="alto" aria-pressed="false">Pausa</button>
   <button id="abc" aria-pressed="false" aria-controls="teclado">Teclado</button><button id="disco">Disco</button><button id="rapido" aria-pressed="false">Acelerar</button>
@@ -129,7 +130,7 @@ const bd=async(modo,f)=>{const d=await abreBD();return new Promise((s,n)=>{const
 const lee=k=>bd('readonly',o=>o.get(k)).catch(()=>null), pon=(k,v)=>bd('readwrite',o=>o.put(v,k)).then(()=>true,()=>false), borra=k=>bd('readwrite',o=>o.delete(k)).catch(()=>{});
 const claves=()=>bd('readonly',o=>o.getAllKeys()).catch(()=>[]);
 /* los juegos de la biblioteca no se guardan en el dispositivo: solo sus partidas */
-const guardaJuego=()=>juego.nube?Promise.resolve(true):pon('juego:'+juego.nombre,{...juego,cuando:Date.now()});
+const guardaJuego=()=>juego.nube?Promise.resolve(true):pon('juego:'+juego.nombre,{...juego,discos:juego.discos.filter(d=>!d.nube),cuando:Date.now()});
 const bonito=n=>n.replace(/\.\w{2,4}$/,'').replace(/^[0-9a-f]{8}-/,'').replaceAll('_',' ');
 
 /* ---------- archivos: sueltos o dentro de un .zip ---------- */
@@ -159,7 +160,7 @@ async function pide(c,ruta,crudo){
  if(!r.ok)throw new Error('GitHub respondió con el error '+r.status+'.');
  return crudo?new Uint8Array(await r.arrayBuffer()):r.json()}
 /* «Juego (Disk 1).atr» y «Juego (Disk 2).atr» son un solo juego */
-const DISCO=/[\s\-([]*(?:\b(?:disk|disc|disco|side|cara|parte)\s*-?\s*(?:\d{1,2}|[a-h])\b(?:\s*(?:of|de)\s*\d+)?|\bd\d\s?s[\dab]\b)[\])]*/i;
+const DISCO=/[\s\-([]*(?:\b(?:disk|disc|disco|side|cara|lado|parte)\s*-?\s*(?:\d{1,2}|[a-h])\b(?:\s*(?:of|de)\s*\d+)?|\bd\d\s?s[\dab]\b)[\])]*/i;
 function agrupa(rutas){
  const g=new Map();
  for(const ruta of rutas){const i=ruta.lastIndexOf('/')+1,n=bonito(ruta.slice(i)),k=ruta.slice(0,i)+n.replace(DISCO,'').trim().toLowerCase();(g.get(k)||g.set(k,[]).get(k)).push([ruta,n])}
@@ -170,10 +171,12 @@ function agrupa(rutas){
  return l.sort((a,b)=>a.titulo.localeCompare(b.titulo,'es',{numeric:true}))}
 async function trae(c){const d=await pide(c,'/git/trees/HEAD?recursive=1');return agrupa(d.tree.filter(x=>x.type==='blob'&&JUEGO.test(x.path)).map(x=>x.path))}
 let trayendo=false;
+async function bajaNube(ruta){const f=new File([await pide(conexion,'/contents/'+ruta.split('/').map(encodeURIComponent).join('/'),true)],ruta.split('/').pop());return (await abre([f],true)).map(d=>({...d,nube:ruta}))}
+/* todos los discos de un juego de la biblioteca, y desde cuál arrancar */
+async function bajaJuego(t,desde){const discos=[];let i=0;for(const r of t.rutas){if(r===desde)i=discos.length;discos.push(...await bajaNube(r))}return {discos,i}}
 async function juegaNube(t,b){
  if(trayendo)return;trayendo=true;b.setAttribute('aria-busy',true);const antes=b.innerHTML,m=b.querySelector('small')||b.appendChild(document.createElement('small'));m.textContent='Trayendo…';$('aviso').textContent='Trayendo «'+t.titulo+'»…';
- try{const o=[];for(const ruta of t.rutas)o.push(new File([await pide(conexion,'/contents/'+ruta.split('/').map(encodeURIComponent).join('/'),true)],ruta.split('/').pop()));
-  await juega({nombre:'nube/'+t.rutas[0],discos:await abre(o,true),nube:true})}
+ try{const {discos}=await bajaJuego(t);await juega({nombre:'nube/'+t.rutas[0],discos,nube:true})}
  catch(e){$('aviso').textContent=e.message;$('aviso').scrollIntoView({block:'center'})}
  b.innerHTML=antes;b.removeAttribute('aria-busy');trayendo=false}
 function pintaBiblio(){
@@ -181,19 +184,20 @@ function pintaBiblio(){
  $('biblio').hidden=!conexion;$('inicio').classList.toggle('con',!!conexion);$('conecta').hidden=!!conexion||!$('conexion').hidden;$('busca').hidden=titulos.length<9;$('olvida').hidden=!conexion;$('elige').classList.toggle('dos',!!conexion||!$('conecta').hidden||$('juegos').childElementCount>0);
  $('lista').replaceChildren(...l.map(t=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t.titulo;b.append(s);if(t.rutas.length>1){const m=document.createElement('small');m.textContent=t.rutas.length+' discos';b.append(m)}b.onclick=()=>juegaNube(t,b);return b}));
  if(conexion&&!l.length){const p=document.createElement('p');p.textContent=titulos.length?'Ningún juego se llama así.':'El repositorio aún no tiene juegos. Súbelos en GitHub con «Add file» y toca «Actualizar».';$('lista').append(p)}}
+const avisa=t=>{$('aviso').textContent=t;$('avisoPanel').textContent=t};
 const verConexion=v=>{$('conexion').hidden=!v;$('ajustes').setAttribute('aria-expanded',v);if(v){$('repo').value=conexion?.repo||(/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'usuario')+'/juegos-atari';$('llave').value='';$('llave').placeholder=conexion?'La de ahora sigue puesta':'github_pat_…'}pintaBiblio()};
 $('conecta').onclick=()=>verConexion(true);$('ajustes').onclick=()=>verConexion($('conexion').hidden);$('busca').oninput=pintaBiblio;
-$('pega').onclick=async()=>{try{$('llave').value=(await navigator.clipboard.readText()).trim();$('aviso').textContent='Llave pegada. Toca «Conectar».'}catch(e){$('llave').focus();$('aviso').textContent='Mantén el dedo en el campo de la llave y elige «Pegar».'}};
+$('pega').onclick=async()=>{try{$('llave').value=(await navigator.clipboard.readText()).trim();avisa('Llave pegada. Toca «Conectar».')}catch(e){$('llave').focus();avisa('Mantén el dedo en el campo de la llave y elige «Pegar».')}};
 $('prueba').onclick=async()=>{
  const c={repo:$('repo').value.trim().replace(/^https?:\/\/(www\.)?github\.com\//,'').replace(/(\.git)?\/*$/,''),llave:$('llave').value.trim()||conexion?.llave||''};
- if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)){$('aviso').textContent='El repositorio se escribe así: usuario/juegos-atari';return}
- if(!c.llave){$('aviso').textContent='Falta la llave.';return}
- $('aviso').textContent='Conectando…';$('prueba').disabled=true;
- try{titulos=await trae(c);conexion=c;const ok=await pon('conexion',c);await pon('titulos',titulos);$('llave').value='';verConexion(false);$('aviso').textContent=ok?'Conectado.':'Conectado, pero este navegador no deja recordarlo.'}
- catch(e){$('aviso').textContent=e.message}$('prueba').disabled=false};
+ if(!/^[\w.-]+\/[\w.-]+$/.test(c.repo)){avisa('El repositorio se escribe así: usuario/juegos-atari');return}
+ if(!c.llave){avisa('Falta la llave.');return}
+ avisa('Conectando…');$('prueba').disabled=true;
+ try{titulos=await trae(c);conexion=c;const ok=await pon('conexion',c);await pon('titulos',titulos);$('llave').value='';verConexion(false);devuelveConexion();pintaNube();avisa(ok?'Conectado.':'Conectado, pero este navegador no deja recordarlo.')}
+ catch(e){avisa(e.message)}$('prueba').disabled=false};
 $('olvida').onclick=async()=>{conexion=null;titulos=[];await borra('conexion');await borra('titulos');verConexion(false);$('aviso').textContent='Desconectado. La llave ya no está en este dispositivo.'};
 async function refresca(callado){if(!conexion)return;if(!callado)$('aviso').textContent='Actualizando…';
- try{titulos=await trae(conexion);await pon('titulos',titulos);pintaBiblio();if(!callado)$('aviso').textContent=titulos.length===1?'1 juego.':titulos.length+' juegos.'}catch(e){$('aviso').textContent=e.message}}
+ try{titulos=await trae(conexion);await pon('titulos',titulos);pintaBiblio();if(!$('panel').hidden)pintaNube();if(!callado)$('aviso').textContent=titulos.length===1?'1 juego.':titulos.length+' juegos.'}catch(e){$('aviso').textContent=e.message}}
 $('refresca').onclick=()=>refresca(false);
 (async()=>{conexion=await lee('conexion')||null;titulos=await lee('titulos')||[];pintaBiblio();refresca(true)})();
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('instala').hidden=true;
@@ -211,13 +215,13 @@ async function prepara(nueva){
  const intenta=async js=>{await script(js);const m=await crea();cargado=true;return m};
  try{M=await intenta('atari800.js')}catch(e){console.warn('Sin WebAssembly, uso la versión JavaScript:',e);M=await intenta('atari800-js.js')}
 }
-const ruta=i=>'/d/disco'+(i?i+1:'')+((/\.\w{2,4}$/.exec(juego.discos[i].nombre)||['.atr'])[0].toLowerCase());
-const llama=(f,i)=>M.ccall(f,'number',['string'],[ruta(i)]);
+const ruta2=i=>'/d/disco'+(i?i+1:'')+((/\.\w{2,4}$/.exec(juego.discos[i].nombre)||['.atr'])[0].toLowerCase());
+const llama=(f,i)=>M.ccall(f,'number',['string'],[ruta2(i)]);
 async function juega(j,i=0){
- $('aviso').textContent='Preparando el Atari…';juego=j;
+ $('aviso').textContent='Preparando el Atari…';juego=j;devuelveConexion();
  try{
   await prepara(!!M);
-  j.discos.forEach((d,k)=>M.FS.writeFile(ruta(k),d.datos));
+  j.discos.forEach((d,k)=>M.FS.writeFile(ruta2(k),d.datos));
   if(!llama('emu_carga',i))throw new Error('«'+j.discos[i].nombre+'» no parece un juego de Atari de 8 bits.');
   puesto=i;await guardaJuego();
   $('aviso').textContent='';$('inicio').hidden=true;$('maquina').hidden=false;$('panel').hidden=true;corriendo=true;hechos=0;porTeclear=[];tecla=0;ponTeclado(false);detiene(false);t0=0;deuda=0;
@@ -352,7 +356,7 @@ $('rapido').onclick=e=>{rapido=!rapido;e.currentTarget.setAttribute('aria-presse
 let oia=null;$('sonido').addEventListener('pointerdown',()=>oia=sonido&&ctx?.state==='running');   /* antes de que el propio toque lo active */
 $('sonido').onclick=e=>{const b=e.currentTarget,iba=oia??(sonido&&ctx?.state==='running');oia=null;sonido=!iba;audio();if(sonido)setTimeout(()=>{pitido();di(ctx?.state==='running'?'Sonido activado: ¿oyes el pitido?':'El navegador aún bloquea el sonido; toca otra vez',2600)},120);rotulo();b.blur()};
 $('guarda').onclick=async()=>{const p=M._emu_guarda(),d=M.HEAPU8.slice(p,p+M._emu_estado_bytes());const ok=await pon('partida:'+juego.nombre,d)&&await pon('puesto:'+juego.nombre,puesto);di(ok?'Partida guardada':'Este navegador no deja guardar');if(ok)$('recupera').disabled=false;$('guarda').blur()};
-$('recupera').onclick=async()=>{const d=await lee('partida:'+juego.nombre);const todo=d?.length===M._emu_estado_bytes();if(todo||d?.length===M._emu_estado_viejo()){M.HEAPU8.set(d,M._emu_estado());const n=await lee('puesto:'+juego.nombre)||0;puesto=n<juego.discos.length?n:0;M.ccall('emu_restaura','number',['string','number'],[ruta(puesto),+todo]);pintaDiscos();di('Partida recuperada')}$('recupera').blur()};
+$('recupera').onclick=async()=>{const d=await lee('partida:'+juego.nombre);const todo=d?.length===M._emu_estado_bytes();if(todo||d?.length===M._emu_estado_viejo()){M.HEAPU8.set(d,M._emu_estado());const n=await lee('puesto:'+juego.nombre)||0;puesto=n<juego.discos.length?n:0;M.ccall('emu_restaura','number',['string','number'],[ruta2(puesto),+todo]);pintaDiscos();di('Partida recuperada')}$('recupera').blur()};
 $('salir').onclick=()=>{corriendo=false;rapido=false;$('rapido').setAttribute('aria-pressed',false);ini=fin;$('maquina').hidden=true;$('inicio').hidden=false;portada()};
 
 /* ---------- discos ---------- */
@@ -363,10 +367,37 @@ function pintaDiscos(){
   const p=boton(i===puesto?'Puesto':'Poner',()=>pone(i));p.disabled=i===puesto;f.append(n,p,boton('Arrancar',()=>juega(juego,i)));return f}));
 }
 function pone(i){if(!llama('emu_disco',i)){di('Ese archivo no es un disco',2600);return}puesto=i;pintaDiscos();$('panel').hidden=true;detiene(false);di('Disco '+(i+1)+' puesto. Sigue en el juego.',3000)}
-$('disco').onclick=()=>{pintaDiscos();detiene(true);$('panel').hidden=false;$('disco').blur()};
-$('cierraPanel').onclick=()=>{$('panel').hidden=true;detiene(false)};
+$('disco').onclick=()=>{pintaDiscos();$('avisoPanel').textContent='';$('buscaPanel').value='';pintaNube();detiene(true);$('panel').hidden=false;$('disco').blur();if(conexion)refresca(true)};
+$('cierraPanel').onclick=()=>{$('panel').hidden=true;devuelveConexion();detiene(false)};
+
+/* ---------- discos de la biblioteca, dentro del juego ---------- */
+const DE_DISCO=/\.(atr|atx|xfd|dcm|pro|zip)$/i;
+/* el formulario de conexión es uno solo: se presta al panel y vuelve a la portada */
+function devuelveConexion(){if($('desdeBiblio').contains($('conexion'))){$('conecta').after($('conexion'));$('conexion').hidden=true;$('ajustes').setAttribute('aria-expanded',false)}}
+$('conectaPanel').onclick=()=>{$('desdeBiblio').append($('conexion'));verConexion(true);pintaNube();$('conexion').scrollIntoView({block:'start'})};
+$('buscaPanel').oninput=()=>pintaNube();
+function pintaNube(){
+ const prestado=$('desdeBiblio').contains($('conexion'))&&!$('conexion').hidden;
+ $('conectaPanel').hidden=!!conexion||prestado;
+ const todos=conexion?titulos.flatMap(t=>t.rutas.map(ruta=>({ruta,t}))):[];
+ $('buscaPanel').hidden=todos.length<9;
+ if(!conexion){const p=document.createElement('p');p.textContent=prestado?'':'Conecta tu repositorio privado de juegos y sus discos aparecen aquí.';$('listaNube').replaceChildren(p);return}
+ const q=$('buscaPanel').value.trim().toLowerCase(),l=todos.filter(x=>x.ruta.toLowerCase().replaceAll('_',' ').includes(q));
+ $('listaNube').replaceChildren(...l.map(({ruta,t})=>{const f=document.createElement('div'),n=document.createElement('b');f.className='fila';n.textContent=bonito(ruta.split('/').pop());f.append(n);
+  const ya=juego?juego.discos.findIndex(d=>d.nube===ruta):-1;
+  if(DE_DISCO.test(ruta)){const p=boton(ya>=0&&ya===puesto?'Puesto':'Poner',e=>poneNube(ruta,e.currentTarget));p.disabled=ya>=0&&ya===puesto;f.append(p)}
+  f.append(boton('Arrancar',e=>arrancaNube(t,ruta,e.currentTarget)));return f}));
+ if(!l.length){const p=document.createElement('p');p.textContent=todos.length?'Ningún disco se llama así.':'El repositorio aún no tiene juegos.';$('listaNube').append(p)}}
+async function conNube(b,f){if(trayendo)return;trayendo=true;const antes=b.textContent;b.textContent='Trayendo…';b.setAttribute('aria-busy',true);$('avisoPanel').textContent='';
+ try{await f()}catch(e){$('avisoPanel').textContent=e.message}finally{b.textContent=antes;b.removeAttribute('aria-busy');trayendo=false}}
+/* «Poner»: lo añade a la lista de este juego y lo pone sin reiniciar */
+function poneNube(ruta,b){return conNube(b,async()=>{let i=juego.discos.findIndex(d=>d.nube===ruta);
+ if(i<0){const nuevos=await bajaNube(ruta);i=juego.discos.length;for(const d of nuevos){juego.discos.push(d);M.FS.writeFile(ruta2(juego.discos.length-1),d.datos)}pintaDiscos()}
+ pone(i)})}
+/* «Arrancar»: empieza de cero ese juego de la biblioteca, con todos sus discos, desde este */
+function arrancaNube(t,ruta,b){return conNube(b,async()=>{const {discos,i}=await bajaJuego(t,ruta);await juega({nombre:'nube/'+t.rutas[0],discos,nube:true},i)})}
 $('otroDisco').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;
- try{for(const d of await abre(l)){juego.discos.push(d);M.FS.writeFile(ruta(juego.discos.length-1),d.datos)}await guardaJuego();pintaDiscos()}catch(x){di(x.message,3500)}};
+ try{for(const d of await abre(l)){juego.discos.push(d);M.FS.writeFile(ruta2(juego.discos.length-1),d.datos)}await guardaJuego();pintaDiscos()}catch(x){di(x.message,3500)}};
 $('archivo').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;
  try{const d=await abre(l);const ya=await lee('juego:'+d[0].nombre);if(ya&&d.length===1&&ya.discos.length>1){ya.discos[0]=d[0];juega(ya)}else juega({nombre:d[0].nombre,discos:d})}catch(x){$('aviso').textContent=x.message}};
 async function portada(){

@@ -1,6 +1,6 @@
 /* Deja el emulador disponible sin conexión. Solo guarda los archivos de esta página:
    ni los juegos ni las respuestas de GitHub pasan por aquí. */
-const CAJA = 'atari-bolsillo-4';
+const CAJA = 'atari-bolsillo-5';
 const PIEZAS = ['./', 'atari800.js', 'atari800.wasm', 'manifest.webmanifest', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(PIEZAS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('atari-bolsillo-') && k !== CAJA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
