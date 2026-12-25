@@ -92,7 +92,7 @@ canvas{width:100%;max-height:62vh;aspect-ratio:7/5;object-fit:contain;image-rend
  <button class="grande" id="conecta" hidden>Conectar mi biblioteca</button>
  <section id="conexion" aria-label="Conectar mi biblioteca" hidden>
   <ol><li>Ten tus juegos en un repositorio <b>privado</b> de GitHub.</li><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crea una llave en GitHub</a>: en «Repository access» elige solo ese repositorio, y en «Permissions» añade «Contents» en modo «Read-only».</li><li>Cópiala y pégala aquí. Se queda en este dispositivo y solo se envía a GitHub.</li></ol>
-  <label>Repositorio<input type="text" id="repo" placeholder="usuario/juegos-atari" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <label>Repositorio<input type="text" id="repo" placeholder="usuario/Atari-atr" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <label>Llave de solo lectura<input type="password" id="llave" placeholder="github_pat_…" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <div class="fila"><button id="olvida" hidden>Desconectar</button><button id="pega">Pegar llave</button><button id="prueba" class="si">Conectar</button></div>
  </section>
@@ -185,7 +185,7 @@ function pintaBiblio(){
  $('lista').replaceChildren(...l.map(t=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t.titulo;b.append(s);if(t.rutas.length>1){const m=document.createElement('small');m.textContent=t.rutas.length+' discos';b.append(m)}b.onclick=()=>juegaNube(t,b);return b}));
  if(conexion&&!l.length){const p=document.createElement('p');p.textContent=titulos.length?'Ningún juego se llama así.':'El repositorio aún no tiene juegos. Súbelos en GitHub con «Add file» y toca «Actualizar».';$('lista').append(p)}}
 const avisa=t=>{$('aviso').textContent=t;$('avisoPanel').textContent=t};
-const verConexion=v=>{$('conexion').hidden=!v;$('ajustes').setAttribute('aria-expanded',v);if(v){$('repo').value=conexion?.repo||(/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'usuario')+'/juegos-atari';$('llave').value='';$('llave').placeholder=conexion?'La de ahora sigue puesta':'github_pat_…'}pintaBiblio()};
+const verConexion=v=>{$('conexion').hidden=!v;$('ajustes').setAttribute('aria-expanded',v);if(v){$('repo').value=conexion?.repo||(/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'usuario')+'/Atari-atr';$('llave').value='';$('llave').placeholder=conexion?'La de ahora sigue puesta':'github_pat_…'}pintaBiblio()};
 $('conecta').onclick=()=>verConexion(true);$('ajustes').onclick=()=>verConexion($('conexion').hidden);$('busca').oninput=pintaBiblio;
 $('pega').onclick=async()=>{try{$('llave').value=(await navigator.clipboard.readText()).trim();avisa('Llave pegada. Toca «Conectar».')}catch(e){$('llave').focus();avisa('Mantén el dedo en el campo de la llave y elige «Pegar».')}};
 $('prueba').onclick=async()=>{
